@@ -1,81 +1,109 @@
 "use client";
-// Person A. The one screen: form -> loading -> brief with 3 cards.
+// Person A. The one screen: form -> loading -> brief.
+// Design rules: one accent (terracotta), borders before shadows, no decorative emoji,
+// no pills on static metadata, visible labels on every input, verb-first buttons.
 import { useEffect, useState } from "react";
 import type { Brief, Lang, RadarRequest, RadarResponse } from "@/lib/types";
 
-const PRESETS: (RadarRequest & { label: string })[] = [
-  { label: "☕ Calle Ocho café", address: "1637 SW 8th St, Miami, FL 33135", businessType: "cafecito window / Cuban coffee shop", lang: "es", lat: 25.7656, lon: -80.2195 },
-  { label: "🥐 Hialeah bakery", address: "1 W 49th St, Hialeah, FL 33012", businessType: "bakery", lang: "es", lat: 25.8576, lon: -80.2781 },
-  { label: "💇🏾 Little Haiti salon", address: "5900 NE 2nd Ave, Miami, FL 33137", businessType: "hair salon", lang: "ht", lat: 25.8297, lon: -80.1932 },
+const PRESETS: (RadarRequest & { label: string; hood: string })[] = [
+  { label: "Calle Ocho café", hood: "Little Havana", address: "1637 SW 8th St, Miami, FL 33135", businessType: "cafecito window / Cuban coffee shop", lang: "es", lat: 25.7656, lon: -80.2195 },
+  { label: "Hialeah bakery", hood: "Hialeah", address: "1 W 49th St, Hialeah, FL 33012", businessType: "bakery", lang: "es", lat: 25.8576, lon: -80.2781 },
+  { label: "Little Haiti salon", hood: "Little Haiti", address: "5900 NE 2nd Ave, Miami, FL 33137", businessType: "hair salon", lang: "ht", lat: 25.8297, lon: -80.1932 },
 ];
+
+const LANG_NAMES: Record<Lang, string> = { en: "English", es: "Español", ht: "Kreyòl" };
 
 const UI = {
   en: {
-    tagline: "What changed around your shop this week, with proof.",
-    tryOne: "Try a Miami shop:",
-    address: "Shop address, city, ZIP",
-    business: "What do you sell? (bakery, salon…)",
+    tagline: "What changed around your shop this week, with a source for every line.",
+    tryOne: "Try a Miami shop",
+    addressLabel: "Shop address",
+    addressHint: "1637 SW 8th St, Miami, FL 33135",
+    businessLabel: "What you sell",
+    businessHint: "Bakery, salon, cafecito…",
+    langLabel: "Brief language",
     scan: "Scan my block",
-    scanning: "Scanning your block…",
-    steps: ["📍 Finding your block", "🏛️ Reading Miami-Dade business records", "🔎 Searching events, road work, grants (Tavily)", "🧠 Claude is writing your brief"],
+    scanning: "Scanning your block",
+    steps: ["Finding your block", "Reading Miami-Dade business records", "Searching events, road work and grants with Tavily", "Claude is writing your brief"],
     actions: "Do this week",
     neighbors: "New neighbors",
     week: "This week on your street",
-    money: "Money & rules",
+    money: "Money and rules",
     competitor: "Competitor",
-    none: "Nothing new found.",
-    newSince: "NEW since last scan",
+    none: "Nothing new here this week.",
+    newSince: "New since last scan",
     deadline: "Deadline",
+    source: "Source",
+    road: "Road work",
+    retry: "Scan again",
+    errorLead: "The scan didn't finish.",
     meta: (c: number, w: number, s: number) => `${c} county records · ${w} web sources · ${s}s`,
-    footer: "Every line links to its source. Built with Claude + Tavily in Miami.",
+    footer: "Every line links to its source. Built with Claude and Tavily in Miami.",
   },
   es: {
-    tagline: "Lo que cambió alrededor de tu negocio esta semana, con pruebas.",
-    tryOne: "Prueba un negocio de Miami:",
-    address: "Dirección del negocio, ciudad, ZIP",
-    business: "¿Qué vendes? (panadería, salón…)",
+    tagline: "Lo que cambió alrededor de tu negocio esta semana, con la fuente de cada dato.",
+    tryOne: "Prueba un negocio de Miami",
+    addressLabel: "Dirección del negocio",
+    addressHint: "1637 SW 8th St, Miami, FL 33135",
+    businessLabel: "Qué vendes",
+    businessHint: "Panadería, salón, cafecito…",
+    langLabel: "Idioma del resumen",
     scan: "Escanear mi cuadra",
-    scanning: "Escaneando tu cuadra…",
-    steps: ["📍 Buscando tu cuadra", "🏛️ Leyendo los registros de negocios de Miami-Dade", "🔎 Buscando eventos, obras en la calle y subsidios (Tavily)", "🧠 Claude está escribiendo tu resumen"],
+    scanning: "Escaneando tu cuadra",
+    steps: ["Buscando tu cuadra", "Leyendo los registros de negocios de Miami-Dade", "Buscando eventos, obras y subsidios con Tavily", "Claude está escribiendo tu resumen"],
     actions: "Haz esto esta semana",
     neighbors: "Vecinos nuevos",
     week: "Esta semana en tu calle",
     money: "Dinero y reglas",
     competitor: "Competencia",
-    none: "No encontramos nada nuevo.",
-    newSince: "NUEVO desde el último escaneo",
+    none: "No hay nada nuevo aquí esta semana.",
+    newSince: "Nuevo desde el último escaneo",
     deadline: "Fecha límite",
+    source: "Fuente",
+    road: "Obras",
+    retry: "Escanear de nuevo",
+    errorLead: "El escaneo no terminó.",
     meta: (c: number, w: number, s: number) => `${c} registros del condado · ${w} fuentes web · ${s}s`,
-    footer: "Cada línea tiene su fuente. Hecho con Claude + Tavily en Miami.",
+    footer: "Cada línea tiene su fuente. Hecho con Claude y Tavily en Miami.",
   },
   ht: {
-    tagline: "Sa k chanje bò kote biznis ou semèn sa a, ak prèv.",
-    tryOne: "Eseye yon biznis nan Miami:",
-    address: "Adrès biznis la, vil, ZIP",
-    business: "Kisa ou vann? (boulanjri, salon…)",
+    tagline: "Sa k chanje bò kote biznis ou semèn sa a, ak sous pou chak liy.",
+    tryOne: "Eseye yon biznis nan Miami",
+    addressLabel: "Adrès biznis la",
+    addressHint: "1637 SW 8th St, Miami, FL 33135",
+    businessLabel: "Kisa ou vann",
+    businessHint: "Boulanjri, salon, kafe…",
+    langLabel: "Lang rezime a",
     scan: "Eskane blòk mwen",
-    scanning: "N ap eskane blòk ou…",
-    steps: ["📍 N ap chèche blòk ou", "🏛️ N ap li dosye biznis Miami-Dade", "🔎 N ap chèche evènman, travay nan lari, sibvansyon (Tavily)", "🧠 Claude ap ekri rezime ou"],
+    scanning: "N ap eskane blòk ou",
+    steps: ["N ap chèche blòk ou", "N ap li dosye biznis Miami-Dade", "N ap chèche evènman, travay nan lari ak sibvansyon ak Tavily", "Claude ap ekri rezime ou"],
     actions: "Fè sa semèn sa a",
     neighbors: "Nouvo vwazen",
     week: "Semèn sa a nan lari ou",
     money: "Lajan ak règleman",
     competitor: "Konkiran",
-    none: "Nou pa jwenn anyen nouvo.",
-    newSince: "NOUVO depi dènye fwa",
+    none: "Pa gen anyen nouvo isit la semèn sa a.",
+    newSince: "Nouvo depi dènye eskan",
     deadline: "Dat limit",
+    source: "Sous",
+    road: "Travay nan lari",
+    retry: "Eskane ankò",
+    errorLead: "Eskan an pa fini.",
     meta: (c: number, w: number, s: number) => `${c} dosye konte · ${w} sous sou entènèt · ${s}s`,
-    footer: "Chak liy gen sous li. Fèt ak Claude + Tavily nan Miami.",
+    footer: "Chak liy gen sous li. Fèt ak Claude ak Tavily nan Miami.",
   },
 };
 
 type T = (typeof UI)[Lang];
 
+const field =
+  "w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2.5 text-base text-[var(--text)] placeholder:text-[var(--faint)] transition-colors duration-150 focus:border-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30";
+
 export default function Home() {
   const [form, setForm] = useState<RadarRequest>({ address: "", businessType: "", lang: "es" });
   const [loading, setLoading] = useState(false);
   const [elapsed, setElapsed] = useState(0);
-  const [result, setResult] = useState<{ res: RadarResponse; lang: Lang; address: string } | null>(null);
+  const [result, setResult] = useState<{ res: RadarResponse; lang: Lang; address: string; req: RadarRequest } | null>(null);
   const [newSince, setNewSince] = useState<Set<string>>(new Set());
   const t = UI[form.lang];
   // Labels on the brief follow the language the brief was written in.
@@ -106,89 +134,189 @@ export default function Home() {
         localStorage.setItem(key, JSON.stringify(names));
       }
     } catch {
-      data = { ok: false, error: "Network error. Is the dev server running?" };
+      data = { ok: false, error: "We couldn't reach the server. Check that the app is still running, then scan again." };
     }
-    setResult({ res: data, lang: req.lang, address: req.address });
+    setResult({ res: data, lang: req.lang, address: req.address, req });
     setLoading(false);
   }
 
   return (
-    <div className="min-h-full bg-[#fbf6ee]">
-      <main className="mx-auto w-full max-w-3xl px-4 pb-12 pt-6 text-stone-900 sm:pt-10">
-        <header className="mb-5">
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-            ☕ Ventanita <span className="text-orange-600">Radar</span>
-          </h1>
-          <p className="mt-1 text-stone-600">{t.tagline}</p>
+    <div className="min-h-full">
+      <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-8 sm:px-6 sm:pt-14">
+        <header className="relative mb-8">
+          <ThemeToggle />
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">Miami · Main Street</p>
+          <h1 className="mt-2 font-serif text-3xl font-normal tracking-tight text-[var(--text)] sm:text-4xl">Ventanita Radar</h1>
+          <p className="mt-2 max-w-prose text-base leading-relaxed text-[var(--text-2)]">{t.tagline}</p>
         </header>
 
-        <section className="rounded-3xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">{t.tryOne}</p>
-          <div className="mb-4 flex flex-wrap gap-2">
-            {PRESETS.map((p) => (
-              <button
-                key={p.label}
-                onClick={() => scan(p)}
-                disabled={loading}
-                className="shrink-0 rounded-full border border-orange-200 bg-orange-50 px-4 py-2 text-sm font-medium text-orange-900 transition hover:bg-orange-100 disabled:opacity-50"
-              >
-                {p.label}
-              </button>
-            ))}
+        <section aria-labelledby="scan-title" className="rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+          <h2 id="scan-title" className="sr-only">
+            {t.scan}
+          </h2>
+
+          <div className="border-b border-[var(--border)] p-4 sm:p-5">
+            <p className="mb-2 text-sm font-medium text-[var(--text-2)]">{t.tryOne}</p>
+            <ul className="grid gap-2 sm:grid-cols-3">
+              {PRESETS.map((p) => (
+                <li key={p.label}>
+                  <button
+                    type="button"
+                    onClick={() => scan(p)}
+                    disabled={loading}
+                    className="group flex min-h-11 w-full flex-col items-start rounded-md border border-[var(--border)] px-3 py-2 text-left transition-colors duration-150 hover:border-[var(--accent)] hover:bg-[var(--accent-wash)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <span className="text-sm font-medium text-[var(--text)]">{p.label}</span>
+                    <span className="text-xs text-[var(--muted)]">
+                      {p.hood} · {LANG_NAMES[p.lang]}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
+
           <form
-            className="grid gap-2 sm:grid-cols-[1.6fr_1.2fr_auto]"
+            className="grid gap-4 p-4 sm:p-5"
             onSubmit={(e) => {
               e.preventDefault();
               scan(form);
             }}
           >
-            <input required placeholder={t.address} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="rounded-xl border border-stone-300 px-3 py-3 text-base outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200" />
-            <input required placeholder={t.business} value={form.businessType} onChange={(e) => setForm({ ...form, businessType: e.target.value })} className="rounded-xl border border-stone-300 px-3 py-3 text-base outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200" />
-            <div className="flex rounded-xl border border-stone-300 p-1" role="radiogroup" aria-label="Language">
-              {(["en", "es", "ht"] as Lang[]).map((l) => (
-                <button
-                  type="button"
-                  key={l}
-                  role="radio"
-                  aria-checked={form.lang === l}
-                  onClick={() => setForm({ ...form, lang: l })}
-                  className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold ${form.lang === l ? "bg-stone-900 text-white" : "text-stone-600 hover:bg-stone-100"}`}
-                >
-                  {l === "en" ? "English" : l === "es" ? "Español" : "Kreyòl"}
-                </button>
-              ))}
+            <div className="grid gap-4 sm:grid-cols-[1.5fr_1fr]">
+              <div>
+                <label htmlFor="address" className="mb-1.5 block text-sm font-medium text-[var(--text-2)]">
+                  {t.addressLabel}
+                </label>
+                <input id="address" required autoComplete="street-address" placeholder={t.addressHint} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className={field} />
+              </div>
+              <div>
+                <label htmlFor="business" className="mb-1.5 block text-sm font-medium text-[var(--text-2)]">
+                  {t.businessLabel}
+                </label>
+                <input id="business" required placeholder={t.businessHint} value={form.businessType} onChange={(e) => setForm({ ...form, businessType: e.target.value })} className={field} />
+              </div>
             </div>
-            <button disabled={loading} className="rounded-xl bg-orange-600 px-5 py-3 text-base font-bold text-white shadow-sm transition hover:bg-orange-700 disabled:opacity-50 sm:col-span-3">
-              {loading ? t.scanning : `📡 ${t.scan}`}
-            </button>
+
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <fieldset>
+                <legend className="mb-1.5 text-sm font-medium text-[var(--text-2)]">{t.langLabel}</legend>
+                <div className="inline-flex rounded-md border border-[var(--border-strong)] p-0.5" role="radiogroup" aria-label={t.langLabel}>
+                  {(["en", "es", "ht"] as Lang[]).map((l) => (
+                    <button
+                      type="button"
+                      key={l}
+                      role="radio"
+                      aria-checked={form.lang === l}
+                      onClick={() => setForm({ ...form, lang: l })}
+                      className={`min-h-10 rounded-[5px] px-3.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] ${form.lang === l ? "bg-[var(--surface-3)] text-[var(--text)]" : "text-[var(--text-2)] hover:bg-[var(--surface-2)]"}`}
+                    >
+                      {LANG_NAMES[l]}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <button
+                type="submit"
+                disabled={loading}
+                className="min-h-11 rounded-md bg-[var(--text)] px-6 text-base font-medium text-[var(--bg)] transition-colors duration-150 hover:bg-[var(--btn-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? `${t.scanning}…` : t.scan}
+              </button>
+            </div>
           </form>
         </section>
 
-        {loading && (
-          <section className="mt-5 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm" aria-live="polite">
-            <div className="mb-3 flex items-center justify-between">
-              <p className="font-semibold">{t.scanning}</p>
-              <span className="font-mono text-sm text-stone-500">{elapsed}s</span>
-            </div>
-            <ul className="space-y-2 text-sm">
-              {t.steps.map((s, i) => (
-                <li key={s} className={`flex gap-2 ${i <= step ? "text-stone-900" : "text-stone-400"}`}>
-                  <span className="w-5">{i < step ? "✅" : i === step ? <span className="inline-block animate-pulse">⏳</span> : "▫️"}</span>
-                  {s}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        {loading && <Progress t={t} step={step} elapsed={elapsed} />}
 
-        {result && !result.res.ok && <p className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-700">⚠️ {result.res.error}</p>}
+        {result && !result.res.ok && (
+          <div role="alert" className="mt-6 rounded-xl border border-[var(--danger-border)] bg-[var(--danger-wash)] p-4">
+            <p className="font-medium text-[var(--danger)]">{UI[result.lang].errorLead}</p>
+            <p className="mt-1 text-sm text-[var(--danger)]">{result.res.error}</p>
+            <button
+              type="button"
+              onClick={() => scan(result.req)}
+              className="mt-3 min-h-10 rounded-md border border-[var(--danger-border)] bg-transparent px-4 text-sm font-medium text-[var(--danger)] hover:bg-[var(--danger-wash)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+            >
+              {UI[result.lang].retry}
+            </button>
+          </div>
+        )}
 
         {result?.res.ok && <BriefView brief={result.res.brief} meta={result.res.meta} t={tBrief} newSince={newSince} address={result.address} />}
 
-        <footer className="mt-10 text-center text-xs text-stone-500">{t.footer}</footer>
+        <footer className="mt-12 border-t border-[var(--border)] pt-4 text-xs text-[var(--muted)]">{t.footer}</footer>
       </main>
     </div>
+  );
+}
+
+function ThemeToggle() {
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  useEffect(() => {
+    // Read what the inline script in layout.tsx already applied.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+  }, []);
+  const next = theme === "dark" ? "light" : "dark";
+  const label = next === "light" ? "Switch to light theme" : "Switch to dark theme";
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem("radar:theme", next);
+        setTheme(next);
+      }}
+      aria-label={label}
+      title={label}
+      className="absolute right-0 top-0 flex h-10 w-10 items-center justify-center rounded-md border border-[var(--border)] text-[var(--muted)] transition-colors duration-150 hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+    >
+      {next === "light" ? (
+        <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </svg>
+      ) : (
+        <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+        </svg>
+      )}
+    </button>
+  );
+}
+
+function Progress({ t, step, elapsed }: { t: T; step: number; elapsed: number }) {
+  return (
+    <section className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5" aria-live="polite">
+      <div className="mb-4 flex items-baseline justify-between">
+        <p className="font-medium text-[var(--text)]">{t.scanning}</p>
+        <span className="font-mono text-sm tabular-nums text-[var(--muted)]">{elapsed}s</span>
+      </div>
+      <ol className="space-y-3">
+        {t.steps.map((s, i) => {
+          const state = i < step ? "done" : i === step ? "active" : "todo";
+          return (
+            <li key={s} className="flex items-center gap-3 text-sm">
+              <span
+                aria-hidden
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold ${
+                  state === "done" ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--bg)]" : state === "active" ? "border-[var(--accent)] text-[var(--accent)] motion-safe:animate-pulse" : "border-[var(--border-strong)] text-[var(--faint)]"
+                }`}
+              >
+                {state === "done" ? "✓" : i + 1}
+              </span>
+              <span className={state === "todo" ? "text-[var(--faint)]" : "text-[var(--text)]"}>{s}</span>
+            </li>
+          );
+        })}
+      </ol>
+      {/* Skeleton of the brief so the page doesn't jump when it lands. */}
+      <div className="mt-5 space-y-2 border-t border-[var(--border)] pt-5" aria-hidden>
+        <div className="h-4 w-3/4 rounded bg-[var(--surface-2)] motion-safe:animate-pulse" />
+        <div className="h-4 w-1/2 rounded bg-[var(--surface-2)] motion-safe:animate-pulse" />
+      </div>
+    </section>
   );
 }
 
@@ -200,115 +328,151 @@ function host(url: string) {
   }
 }
 
-function Src({ url }: { url: string }) {
+function Src({ url, t }: { url: string; t: T }) {
   const h = host(url);
   if (!h) return null;
   return (
-    <a href={url} target="_blank" rel="noreferrer" className="ml-1 inline-flex items-center gap-0.5 whitespace-nowrap rounded-md bg-sky-50 px-1.5 py-0.5 align-middle text-xs font-medium text-sky-700 hover:bg-sky-100 hover:underline">
-      🔗 {h}
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      className="mt-1 inline-flex items-center gap-1 text-xs text-[var(--muted)] underline decoration-[var(--border-strong)] underline-offset-2 transition-colors duration-150 hover:text-[var(--accent)] hover:decoration-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+    >
+      {t.source}: {h}
+      <span aria-hidden>↗</span>
     </a>
   );
 }
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
+function Panel({ title, count, className = "", children }: { title: string; count: number; className?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-3xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
-      <h2 className="mb-3 text-lg font-bold">{title}</h2>
+    <section className={`flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] ${className}`}>
+      <header className="flex items-baseline justify-between px-4 pb-2 pt-4 sm:px-5">
+        <h2 className="text-sm font-medium text-[var(--text)]">{title}</h2>
+        <span className="text-xs tabular-nums text-[var(--muted)]">{count}</span>
+      </header>
       {children}
     </section>
   );
 }
 
-function Empty({ t }: { t: T }) {
-  return <p className="text-sm text-stone-500">{t.none}</p>;
+function Stat({ label, value, tone }: { label: string; value: number | string; tone?: "accent" | "red" }) {
+  const color = tone === "red" ? "text-[var(--danger)]" : tone === "accent" ? "text-[var(--accent)]" : "text-[var(--text)]";
+  return (
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5">
+      <p className="text-xs text-[var(--muted)]">{label}</p>
+      <p className={`mt-1 font-serif text-3xl tabular-nums ${color}`}>{value}</p>
+    </div>
+  );
 }
 
+function Empty({ t }: { t: T }) {
+  return <p className="px-4 pb-4 text-sm text-[var(--muted)] sm:px-5">{t.none}</p>;
+}
+
+const row = "px-4 py-3.5 sm:px-5";
+
 function BriefView({ brief, meta, t, newSince, address }: { brief: Brief; meta: Extract<RadarResponse, { ok: true }>["meta"]; t: T; newSince: Set<string>; address: string }) {
+  const competitors = brief.newNeighbors.filter((n) => n.isCompetitor).length;
+  const deadlines = brief.moneyAndRules.filter((m) => m.deadline).length;
   return (
-    <div className="mt-5 space-y-4">
-      <div className="rounded-3xl bg-stone-900 p-5 text-white shadow-md">
-        <p className="text-xs font-medium uppercase tracking-wide text-orange-300">📍 {address}</p>
-        <p className="mt-2 text-xl font-bold leading-snug">{brief.headline}</p>
-        <p className="mt-2 text-xs text-stone-400">{t.meta(meta.countyRecords, meta.webSources, meta.seconds)}</p>
+    <div className="mt-10 space-y-4">
+      <div className="flex flex-col gap-1 border-b border-[var(--border)] pb-5">
+        <p className="text-xs text-[var(--muted)]">
+          {address} · <span className="tabular-nums">{t.meta(meta.countyRecords, meta.webSources, meta.seconds)}</span>
+        </p>
+        <p className="max-w-3xl font-serif text-2xl leading-snug text-[var(--text)] sm:text-3xl">{brief.headline}</p>
       </div>
 
-      <Card title={`✅ ${t.actions}`}>
-        <ol className="space-y-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label={t.neighbors} value={brief.newNeighbors.length} />
+        <Stat label={t.competitor} value={competitors} tone={competitors ? "red" : undefined} />
+        <Stat label={t.week} value={brief.thisWeek.length} />
+        <Stat label={t.deadline} value={deadlines} tone={deadlines ? "accent" : undefined} />
+      </div>
+
+      <Panel title={t.actions} count={brief.actions.length}>
+        <ol className="grid gap-px border-t border-[var(--border)] bg-[var(--border)] md:grid-cols-3">
           {brief.actions.map((a, i) => (
-            <li key={i} className="flex gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-orange-600 text-sm font-bold text-white">{i + 1}</span>
-              <p className="pt-0.5">
-                {a.text}
-                <Src url={a.sourceUrl} />
-              </p>
+            <li key={i} className="flex flex-col bg-[var(--surface)] px-4 py-4 sm:px-5">
+              <span className="font-mono text-xs tabular-nums text-[var(--accent)]">0{i + 1}</span>
+              <p className="mt-1.5 flex-1 text-[var(--text)]">{a.text}</p>
+              <Src url={a.sourceUrl} t={t} />
             </li>
           ))}
         </ol>
-      </Card>
+      </Panel>
 
-      <Card title={`🆕 ${t.neighbors}`}>
-        {brief.newNeighbors.length === 0 && <Empty t={t} />}
-        <ul className="space-y-2">
-          {brief.newNeighbors.map((n, i) => (
-            <li key={i} className={`rounded-2xl border p-3 ${n.isCompetitor ? "border-red-300 bg-red-50" : "border-stone-200"}`}>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold">{n.name}</span>
-                {n.isCompetitor && <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">{t.competitor}</span>}
-                {newSince.has(n.name) && <span className="rounded-full bg-amber-400 px-2 py-0.5 text-xs font-semibold">{t.newSince}</span>}
-              </div>
-              <p className="mt-1 text-sm text-stone-600">
-                {n.category} · {n.address} · {n.opened}
-              </p>
-              <p className="mt-1 text-sm">
-                {n.why}
-                <Src url={n.sourceUrl} />
-              </p>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Panel title={t.neighbors} count={brief.newNeighbors.length}>
+          {brief.newNeighbors.length === 0 ? (
+            <Empty t={t} />
+          ) : (
+            <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
+              {brief.newNeighbors.map((n, i) => (
+                <li key={i} className={`${row} border-l-2 ${n.isCompetitor ? "border-l-[var(--danger)]" : "border-l-transparent"}`}>
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span className="font-medium text-[var(--text)]">{n.name}</span>
+                    {n.isCompetitor && <span className="text-xs font-medium uppercase tracking-wide text-[var(--danger)]">{t.competitor}</span>}
+                    {newSince.has(n.name) && <span className="text-xs font-medium uppercase tracking-wide text-[var(--accent)]">{t.newSince}</span>}
+                  </div>
+                  <p className="mt-0.5 text-sm text-[var(--muted)]">
+                    {n.category} · {n.address} · {n.opened}
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--text-2)]">{n.why}</p>
+                  <Src url={n.sourceUrl} t={t} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
 
-      <Card title={`📅 ${t.week}`}>
-        {brief.thisWeek.length === 0 && <Empty t={t} />}
-        <ul className="space-y-3">
-          {brief.thisWeek.map((w, i) => (
-            <li key={i} className="flex gap-3">
-              <span className="text-xl leading-6">{w.kind === "closure" ? "🚧" : w.kind === "event" ? "🎉" : "📌"}</span>
-              <div>
-                <span className="font-semibold">{w.title}</span>
-                {w.when && <span className="text-sm text-stone-500"> · {w.when}</span>}
-                <p className="text-sm text-stone-700">
-                  {w.detail}
-                  <Src url={w.sourceUrl} />
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Card>
+        <Panel title={t.week} count={brief.thisWeek.length}>
+          {brief.thisWeek.length === 0 ? (
+            <Empty t={t} />
+          ) : (
+            <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
+              {brief.thisWeek.map((w, i) => (
+                <li key={i} className={row}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="font-medium text-[var(--text)]">
+                      {w.kind === "closure" && <span className="mr-1.5 text-xs font-medium uppercase tracking-wide text-[var(--warn)]">{t.road}</span>}
+                      {w.title}
+                    </span>
+                    {w.when && <span className="text-sm tabular-nums text-[var(--muted)]">{w.when}</span>}
+                  </div>
+                  <p className="mt-1 text-sm text-[var(--text-2)]">{w.detail}</p>
+                  <Src url={w.sourceUrl} t={t} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
 
-      <Card title={`💰 ${t.money}`}>
-        {brief.moneyAndRules.length === 0 && <Empty t={t} />}
-        <ul className="space-y-3">
-          {brief.moneyAndRules.map((m, i) => (
-            <li key={i} className="flex gap-3">
-              <span className="text-xl leading-6">{m.kind === "grant" ? "💵" : m.kind === "rule" ? "📜" : "📌"}</span>
-              <div>
-                <span className="font-semibold">{m.title}</span>
+      <Panel title={t.money} count={brief.moneyAndRules.length}>
+        {brief.moneyAndRules.length === 0 ? (
+          <Empty t={t} />
+        ) : (
+          <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
+            {brief.moneyAndRules.map((m, i) => (
+              <li key={i} className={`${row} sm:grid sm:grid-cols-[1fr_auto] sm:gap-x-6`}>
+                <div>
+                  <span className="font-medium text-[var(--text)]">{m.title}</span>
+                  <p className="mt-1 text-sm text-[var(--text-2)]">{m.detail}</p>
+                  <Src url={m.sourceUrl} t={t} />
+                </div>
                 {m.deadline && (
-                  <span className="ml-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">
-                    {t.deadline}: {m.deadline}
-                  </span>
+                  <p className="mt-2 text-sm sm:mt-0 sm:text-right">
+                    <span className="block text-xs text-[var(--muted)]">{t.deadline}</span>
+                    <span className="font-medium tabular-nums text-[var(--accent)]">{m.deadline}</span>
+                  </p>
                 )}
-                <p className="text-sm text-stone-700">
-                  {m.detail}
-                  <Src url={m.sourceUrl} />
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Card>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
     </div>
   );
 }

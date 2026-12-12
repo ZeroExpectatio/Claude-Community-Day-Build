@@ -1,9 +1,51 @@
 @import "tailwindcss";
 
-/* Light, warm theme only: the demo should look the same on every laptop. */
+/* Dark charcoal theme modeled on the Claude Console: warm greys, light text,
+   serif display type, one clay accent. Same on every laptop (no system switch). */
 :root {
-  --background: #fbf6ee;
-  --foreground: #1c1917;
+  --bg: #1f1e1d;
+  --surface: #262624;
+  --surface-2: #30302e;
+  --surface-3: #3d3d3a;
+  --border: #353431;
+  --border-strong: #4a4945;
+  --text: #f5f4ee;
+  --text-2: #cfccc3;
+  --muted: #a3a097;
+  --faint: #7a776f;
+  --accent: #d97757;
+  --accent-strong: #c4633f;
+  --accent-wash: #33261f;
+  --btn-hover: #ffffff;
+  --danger: #f08a7e;
+  --danger-wash: #3a1f1c;
+  --danger-border: #6b2e27;
+  --warn: #e8b04a;
+  --background: var(--bg);
+  --foreground: var(--text);
+  color-scheme: dark;
+}
+
+/* Light theme: warm paper, white panels, same clay accent darkened for contrast. */
+:root[data-theme="light"] {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-2: #f0eee7;
+  --surface-3: #e6e3da;
+  --border: #e3e0d7;
+  --border-strong: #cfcbc0;
+  --text: #1f1e1d;
+  --text-2: #45433e;
+  --muted: #6b6860;
+  --faint: #9a968c;
+  --accent: #b5532f;
+  --accent-strong: #97421f;
+  --accent-wash: #fbefe8;
+  --btn-hover: #3d3d3a;
+  --danger: #b42318;
+  --danger-wash: #fef1ef;
+  --danger-border: #f3c4bd;
+  --warn: #9a6200;
   color-scheme: light;
 }
 
@@ -12,10 +54,26 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-serif-display), Georgia, "Times New Roman", serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+::selection {
+  background: var(--accent-wash);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
