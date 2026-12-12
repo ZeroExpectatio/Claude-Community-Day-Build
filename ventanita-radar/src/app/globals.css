@@ -1,9 +1,13 @@
 @import "tailwindcss";
 
-/* Light, warm theme only: the demo should look the same on every laptop. */
+/* Light, warm theme only: the demo should look the same on every laptop.
+   60 / 30 / 10: paper background, white surfaces with stone borders, one terracotta accent. */
 :root {
-  --background: #fbf6ee;
+  --background: #f7f4ee;
   --foreground: #1c1917;
+  --accent: #b6461c;
+  --accent-strong: #973813;
+  --accent-wash: #fbf1eb;
   color-scheme: light;
 }
 
@@ -18,4 +22,19 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+::selection {
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
