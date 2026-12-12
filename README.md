@@ -97,4 +97,5 @@ Open http://localhost:3000 and click a demo preset: **☕ Calle Ocho café**, **
 
 ## Team
 
-[TBD: add your names]
+Isaac Santiago- https://www.linkedin.com/in/isaac-santiago-664153352?utm_source=share_via&utm_content=profile&utm_medium=member_ios
+
