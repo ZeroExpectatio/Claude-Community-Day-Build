@@ -95,7 +95,13 @@ Open http://localhost:3000 and click a demo preset: **☕ Calle Ocho café**, **
 - Alerts when a competitor opens nearby
 - More counties (Broward, Palm Beach)
 
+## Demo Link
+
+https://www.loom.com/share/e5370c6ed303407bbac9a618d19312e7
+
 ## Team
 
 Isaac Santiago- https://www.linkedin.com/in/isaac-santiago-664153352?utm_source=share_via&utm_content=profile&utm_medium=member_ios
+Jeremy Hernandez- http://www.linkedin.com/in/jeremy-hernandez-901a93394
+Alani Parhm- www.linkedin.com/in/alani-parhm-619475391
 
