@@ -260,9 +260,11 @@ export default function Home() {
 function ThemeToggle() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   useEffect(() => {
-    // Read what the inline script in layout.tsx already applied.
+    // Apply the saved theme on load. Dark is the default set on <html> in layout.tsx.
+    const saved = localStorage.getItem("radar:theme") === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = saved;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+    setTheme(saved);
   }, []);
   const next = theme === "dark" ? "light" : "dark";
   const label = next === "light" ? "Switch to light theme" : "Switch to dark theme";
