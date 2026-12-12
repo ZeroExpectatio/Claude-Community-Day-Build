@@ -35,6 +35,8 @@ const UI = {
     deadline: "Deadline",
     source: "Source",
     road: "Road work",
+    showAll: (n: number) => `Show all ${n}`,
+    showFewer: "Show fewer",
     retry: "Scan again",
     errorLead: "The scan didn't finish.",
     meta: (c: number, w: number, s: number) => `${c} county records · ${w} web sources · ${s}s`,
@@ -61,6 +63,8 @@ const UI = {
     deadline: "Fecha límite",
     source: "Fuente",
     road: "Obras",
+    showAll: (n: number) => `Ver los ${n}`,
+    showFewer: "Ver menos",
     retry: "Escanear de nuevo",
     errorLead: "El escaneo no terminó.",
     meta: (c: number, w: number, s: number) => `${c} registros del condado · ${w} fuentes web · ${s}s`,
@@ -87,6 +91,8 @@ const UI = {
     deadline: "Dat limit",
     source: "Sous",
     road: "Travay nan lari",
+    showAll: (n: number) => `Wè tout ${n} yo`,
+    showFewer: "Wè mwens",
     retry: "Eskane ankò",
     errorLead: "Eskan an pa fini.",
     meta: (c: number, w: number, s: number) => `${c} dosye konte · ${w} sous sou entènèt · ${s}s`,
@@ -375,6 +381,13 @@ const row = "px-4 py-3.5 sm:px-5";
 function BriefView({ brief, meta, t, newSince, address }: { brief: Brief; meta: Extract<RadarResponse, { ok: true }>["meta"]; t: T; newSince: Set<string>; address: string }) {
   const competitors = brief.newNeighbors.filter((n) => n.isCompetitor).length;
   const deadlines = brief.moneyAndRules.filter((m) => m.deadline).length;
+  // Dashboard pattern: show the top few neighbors (competitors and new-since-last-scan first),
+  // with an explicit "Show all" so a long list doesn't stretch the grid.
+  const [showAll, setShowAll] = useState(false);
+  const LIMIT = 3;
+  const rank = (n: Brief["newNeighbors"][number]) => (n.isCompetitor ? 0 : 2) + (newSince.has(n.name) ? 0 : 1);
+  const neighbors = [...brief.newNeighbors].sort((a, b) => rank(a) - rank(b));
+  const visibleNeighbors = showAll ? neighbors : neighbors.slice(0, LIMIT);
   return (
     <div className="mt-10 space-y-4">
       <div className="flex flex-col gap-1 border-b border-[var(--border)] pb-5">
@@ -409,7 +422,7 @@ function BriefView({ brief, meta, t, newSince, address }: { brief: Brief; meta: 
             <Empty t={t} />
           ) : (
             <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
-              {brief.newNeighbors.map((n, i) => (
+              {visibleNeighbors.map((n, i) => (
                 <li key={i} className={`${row} border-l-2 ${n.isCompetitor ? "border-l-[var(--danger)]" : "border-l-transparent"}`}>
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <span className="font-medium text-[var(--text)]">{n.name}</span>
@@ -425,9 +438,19 @@ function BriefView({ brief, meta, t, newSince, address }: { brief: Brief; meta: 
               ))}
             </ul>
           )}
+          {neighbors.length > LIMIT && (
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              aria-expanded={showAll}
+              className="min-h-11 border-t border-[var(--border)] px-4 text-left text-sm font-medium text-[var(--accent)] transition-colors duration-150 hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)] sm:px-5"
+            >
+              {showAll ? t.showFewer : t.showAll(neighbors.length)}
+            </button>
+          )}
         </Panel>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-4">
           <Panel title={t.week} count={brief.thisWeek.length}>
             {brief.thisWeek.length === 0 ? (
               <Empty t={t} />
