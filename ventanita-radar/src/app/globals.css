@@ -1,14 +1,24 @@
 @import "tailwindcss";
 
-/* Light, warm theme only: the demo should look the same on every laptop.
-   60 / 30 / 10: paper background, white surfaces with stone borders, one terracotta accent. */
+/* Dark charcoal theme modeled on the Claude Console: warm greys, light text,
+   serif display type, one clay accent. Same on every laptop (no system switch). */
 :root {
-  --background: #f7f4ee;
-  --foreground: #1c1917;
-  --accent: #b6461c;
-  --accent-strong: #973813;
-  --accent-wash: #fbf1eb;
-  color-scheme: light;
+  --bg: #1f1e1d;
+  --surface: #262624;
+  --surface-2: #30302e;
+  --surface-3: #3d3d3a;
+  --border: #353431;
+  --border-strong: #4a4945;
+  --text: #f5f4ee;
+  --text-2: #cfccc3;
+  --muted: #a3a097;
+  --faint: #7a776f;
+  --accent: #d97757;
+  --accent-strong: #c4633f;
+  --accent-wash: #33261f;
+  --background: var(--bg);
+  --foreground: var(--text);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -16,17 +26,18 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-serif-display), Georgia, "Times New Roman", serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 ::selection {
   background: var(--accent-wash);
-  color: var(--accent-strong);
+  color: var(--text);
 }
 
 @media (prefers-reduced-motion: reduce) {

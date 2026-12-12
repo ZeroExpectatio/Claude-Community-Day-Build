@@ -97,7 +97,7 @@ const UI = {
 type T = (typeof UI)[Lang];
 
 const field =
-  "w-full rounded-md border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 placeholder:text-stone-400 transition-colors duration-150 focus:border-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30";
+  "w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2.5 text-base text-[var(--text)] placeholder:text-[var(--faint)] transition-colors duration-150 focus:border-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30";
 
 export default function Home() {
   const [form, setForm] = useState<RadarRequest>({ address: "", businessType: "", lang: "es" });
@@ -142,20 +142,20 @@ export default function Home() {
 
   return (
     <div className="min-h-full">
-      <main className="mx-auto w-full max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pt-14">
+      <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-8 sm:px-6 sm:pt-14">
         <header className="mb-8">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">Miami · Main Street</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">Ventanita Radar</h1>
-          <p className="mt-2 max-w-prose text-base leading-relaxed text-stone-600">{t.tagline}</p>
+          <h1 className="mt-2 font-serif text-3xl font-normal tracking-tight text-[var(--text)] sm:text-4xl">Ventanita Radar</h1>
+          <p className="mt-2 max-w-prose text-base leading-relaxed text-[var(--text-2)]">{t.tagline}</p>
         </header>
 
-        <section aria-labelledby="scan-title" className="rounded-lg border border-stone-200 bg-white">
+        <section aria-labelledby="scan-title" className="rounded-xl border border-[var(--border)] bg-[var(--surface)]">
           <h2 id="scan-title" className="sr-only">
             {t.scan}
           </h2>
 
-          <div className="border-b border-stone-200 p-4 sm:p-5">
-            <p className="mb-2 text-sm font-medium text-stone-700">{t.tryOne}</p>
+          <div className="border-b border-[var(--border)] p-4 sm:p-5">
+            <p className="mb-2 text-sm font-medium text-[var(--text-2)]">{t.tryOne}</p>
             <ul className="grid gap-2 sm:grid-cols-3">
               {PRESETS.map((p) => (
                 <li key={p.label}>
@@ -163,10 +163,10 @@ export default function Home() {
                     type="button"
                     onClick={() => scan(p)}
                     disabled={loading}
-                    className="group flex min-h-11 w-full flex-col items-start rounded-md border border-stone-200 px-3 py-2 text-left transition-colors duration-150 hover:border-[var(--accent)] hover:bg-[var(--accent-wash)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="group flex min-h-11 w-full flex-col items-start rounded-md border border-[var(--border)] px-3 py-2 text-left transition-colors duration-150 hover:border-[var(--accent)] hover:bg-[var(--accent-wash)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <span className="text-sm font-medium text-stone-900">{p.label}</span>
-                    <span className="text-xs text-stone-500">
+                    <span className="text-sm font-medium text-[var(--text)]">{p.label}</span>
+                    <span className="text-xs text-[var(--muted)]">
                       {p.hood} · {LANG_NAMES[p.lang]}
                     </span>
                   </button>
@@ -184,13 +184,13 @@ export default function Home() {
           >
             <div className="grid gap-4 sm:grid-cols-[1.5fr_1fr]">
               <div>
-                <label htmlFor="address" className="mb-1.5 block text-sm font-medium text-stone-700">
+                <label htmlFor="address" className="mb-1.5 block text-sm font-medium text-[var(--text-2)]">
                   {t.addressLabel}
                 </label>
                 <input id="address" required autoComplete="street-address" placeholder={t.addressHint} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className={field} />
               </div>
               <div>
-                <label htmlFor="business" className="mb-1.5 block text-sm font-medium text-stone-700">
+                <label htmlFor="business" className="mb-1.5 block text-sm font-medium text-[var(--text-2)]">
                   {t.businessLabel}
                 </label>
                 <input id="business" required placeholder={t.businessHint} value={form.businessType} onChange={(e) => setForm({ ...form, businessType: e.target.value })} className={field} />
@@ -199,8 +199,8 @@ export default function Home() {
 
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <fieldset>
-                <legend className="mb-1.5 text-sm font-medium text-stone-700">{t.langLabel}</legend>
-                <div className="inline-flex rounded-md border border-stone-300 p-0.5" role="radiogroup" aria-label={t.langLabel}>
+                <legend className="mb-1.5 text-sm font-medium text-[var(--text-2)]">{t.langLabel}</legend>
+                <div className="inline-flex rounded-md border border-[var(--border-strong)] p-0.5" role="radiogroup" aria-label={t.langLabel}>
                   {(["en", "es", "ht"] as Lang[]).map((l) => (
                     <button
                       type="button"
@@ -208,7 +208,7 @@ export default function Home() {
                       role="radio"
                       aria-checked={form.lang === l}
                       onClick={() => setForm({ ...form, lang: l })}
-                      className={`min-h-10 rounded-[5px] px-3.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] ${form.lang === l ? "bg-stone-900 text-white" : "text-stone-600 hover:bg-stone-100"}`}
+                      className={`min-h-10 rounded-[5px] px-3.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] ${form.lang === l ? "bg-[var(--surface-3)] text-[var(--text)]" : "text-[var(--text-2)] hover:bg-[var(--surface-2)]"}`}
                     >
                       {LANG_NAMES[l]}
                     </button>
@@ -218,7 +218,7 @@ export default function Home() {
               <button
                 type="submit"
                 disabled={loading}
-                className="min-h-11 rounded-md bg-[var(--accent)] px-6 text-base font-semibold text-white transition-colors duration-150 hover:bg-[var(--accent-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="min-h-11 rounded-md bg-[var(--text)] px-6 text-base font-medium text-[var(--bg)] transition-colors duration-150 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? `${t.scanning}…` : t.scan}
               </button>
@@ -229,13 +229,13 @@ export default function Home() {
         {loading && <Progress t={t} step={step} elapsed={elapsed} />}
 
         {result && !result.res.ok && (
-          <div role="alert" className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4">
-            <p className="font-medium text-red-800">{UI[result.lang].errorLead}</p>
-            <p className="mt-1 text-sm text-red-700">{result.res.error}</p>
+          <div role="alert" className="mt-6 rounded-xl border border-red-900/60 bg-red-950/40 p-4">
+            <p className="font-medium text-red-300">{UI[result.lang].errorLead}</p>
+            <p className="mt-1 text-sm text-red-400">{result.res.error}</p>
             <button
               type="button"
               onClick={() => scan(result.req)}
-              className="mt-3 min-h-10 rounded-md border border-red-300 bg-white px-4 text-sm font-medium text-red-800 hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+              className="mt-3 min-h-10 rounded-md border border-red-800 bg-transparent px-4 text-sm font-medium text-red-300 hover:bg-red-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
             >
               {UI[result.lang].retry}
             </button>
@@ -244,7 +244,7 @@ export default function Home() {
 
         {result?.res.ok && <BriefView brief={result.res.brief} meta={result.res.meta} t={tBrief} newSince={newSince} address={result.address} />}
 
-        <footer className="mt-12 border-t border-stone-200 pt-4 text-xs text-stone-500">{t.footer}</footer>
+        <footer className="mt-12 border-t border-[var(--border)] pt-4 text-xs text-[var(--muted)]">{t.footer}</footer>
       </main>
     </div>
   );
@@ -252,10 +252,10 @@ export default function Home() {
 
 function Progress({ t, step, elapsed }: { t: T; step: number; elapsed: number }) {
   return (
-    <section className="mt-6 rounded-lg border border-stone-200 bg-white p-4 sm:p-5" aria-live="polite">
+    <section className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5" aria-live="polite">
       <div className="mb-4 flex items-baseline justify-between">
-        <p className="font-medium text-stone-900">{t.scanning}</p>
-        <span className="font-mono text-sm tabular-nums text-stone-500">{elapsed}s</span>
+        <p className="font-medium text-[var(--text)]">{t.scanning}</p>
+        <span className="font-mono text-sm tabular-nums text-[var(--muted)]">{elapsed}s</span>
       </div>
       <ol className="space-y-3">
         {t.steps.map((s, i) => {
@@ -265,20 +265,20 @@ function Progress({ t, step, elapsed }: { t: T; step: number; elapsed: number })
               <span
                 aria-hidden
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold ${
-                  state === "done" ? "border-[var(--accent)] bg-[var(--accent)] text-white" : state === "active" ? "border-[var(--accent)] text-[var(--accent)] motion-safe:animate-pulse" : "border-stone-300 text-stone-400"
+                  state === "done" ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--bg)]" : state === "active" ? "border-[var(--accent)] text-[var(--accent)] motion-safe:animate-pulse" : "border-[var(--border-strong)] text-[var(--faint)]"
                 }`}
               >
                 {state === "done" ? "✓" : i + 1}
               </span>
-              <span className={state === "todo" ? "text-stone-400" : "text-stone-900"}>{s}</span>
+              <span className={state === "todo" ? "text-[var(--faint)]" : "text-[var(--text)]"}>{s}</span>
             </li>
           );
         })}
       </ol>
       {/* Skeleton of the brief so the page doesn't jump when it lands. */}
-      <div className="mt-5 space-y-2 border-t border-stone-100 pt-5" aria-hidden>
-        <div className="h-4 w-3/4 rounded bg-stone-100 motion-safe:animate-pulse" />
-        <div className="h-4 w-1/2 rounded bg-stone-100 motion-safe:animate-pulse" />
+      <div className="mt-5 space-y-2 border-t border-[var(--border)] pt-5" aria-hidden>
+        <div className="h-4 w-3/4 rounded bg-[var(--surface-2)] motion-safe:animate-pulse" />
+        <div className="h-4 w-1/2 rounded bg-[var(--surface-2)] motion-safe:animate-pulse" />
       </div>
     </section>
   );
@@ -300,7 +300,7 @@ function Src({ url, t }: { url: string; t: T }) {
       href={url}
       target="_blank"
       rel="noreferrer"
-      className="mt-1 inline-flex items-center gap-1 text-xs text-stone-500 underline decoration-stone-300 underline-offset-2 transition-colors duration-150 hover:text-[var(--accent)] hover:decoration-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+      className="mt-1 inline-flex items-center gap-1 text-xs text-[var(--muted)] underline decoration-[var(--border-strong)] underline-offset-2 transition-colors duration-150 hover:text-[var(--accent)] hover:decoration-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
     >
       {t.source}: {h}
       <span aria-hidden>↗</span>
@@ -308,114 +308,135 @@ function Src({ url, t }: { url: string; t: T }) {
   );
 }
 
-function Section({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
+function Panel({ title, count, className = "", children }: { title: string; count: number; className?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border border-stone-200 bg-white">
-      <header className="flex items-baseline justify-between border-b border-stone-200 px-4 py-3 sm:px-5">
-        <h2 className="text-base font-semibold text-stone-900">{title}</h2>
-        <span className="text-sm tabular-nums text-stone-500">{count}</span>
+    <section className={`flex flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] ${className}`}>
+      <header className="flex items-baseline justify-between px-4 pb-2 pt-4 sm:px-5">
+        <h2 className="text-sm font-medium text-[var(--text)]">{title}</h2>
+        <span className="text-xs tabular-nums text-[var(--muted)]">{count}</span>
       </header>
       {children}
     </section>
   );
 }
 
+function Stat({ label, value, tone }: { label: string; value: number | string; tone?: "accent" | "red" }) {
+  const color = tone === "red" ? "text-red-400" : tone === "accent" ? "text-[var(--accent)]" : "text-[var(--text)]";
+  return (
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5">
+      <p className="text-xs text-[var(--muted)]">{label}</p>
+      <p className={`mt-1 font-serif text-3xl tabular-nums ${color}`}>{value}</p>
+    </div>
+  );
+}
+
 function Empty({ t }: { t: T }) {
-  return <p className="px-4 py-4 text-sm text-stone-500 sm:px-5">{t.none}</p>;
+  return <p className="px-4 pb-4 text-sm text-[var(--muted)] sm:px-5">{t.none}</p>;
 }
 
 const row = "px-4 py-3.5 sm:px-5";
 
 function BriefView({ brief, meta, t, newSince, address }: { brief: Brief; meta: Extract<RadarResponse, { ok: true }>["meta"]; t: T; newSince: Set<string>; address: string }) {
+  const competitors = brief.newNeighbors.filter((n) => n.isCompetitor).length;
+  const deadlines = brief.moneyAndRules.filter((m) => m.deadline).length;
   return (
-    <div className="mt-8 space-y-5">
-      <div className="border-l-2 border-[var(--accent)] pl-4">
-        <p className="text-sm text-stone-500">{address}</p>
-        <p className="mt-1 text-xl font-semibold leading-snug text-stone-900 sm:text-2xl">{brief.headline}</p>
-        <p className="mt-2 text-xs tabular-nums text-stone-500">{t.meta(meta.countyRecords, meta.webSources, meta.seconds)}</p>
+    <div className="mt-10 space-y-4">
+      <div className="flex flex-col gap-1 border-b border-[var(--border)] pb-5">
+        <p className="text-xs text-[var(--muted)]">
+          {address} · <span className="tabular-nums">{t.meta(meta.countyRecords, meta.webSources, meta.seconds)}</span>
+        </p>
+        <p className="max-w-3xl font-serif text-2xl leading-snug text-[var(--text)] sm:text-3xl">{brief.headline}</p>
       </div>
 
-      <Section title={t.actions} count={brief.actions.length}>
-        <ol className="divide-y divide-stone-100">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label={t.neighbors} value={brief.newNeighbors.length} />
+        <Stat label={t.competitor} value={competitors} tone={competitors ? "red" : undefined} />
+        <Stat label={t.week} value={brief.thisWeek.length} />
+        <Stat label={t.deadline} value={deadlines} tone={deadlines ? "accent" : undefined} />
+      </div>
+
+      <Panel title={t.actions} count={brief.actions.length}>
+        <ol className="grid gap-px border-t border-[var(--border)] bg-[var(--border)] md:grid-cols-3">
           {brief.actions.map((a, i) => (
-            <li key={i} className={`flex gap-3 ${row}`}>
-              <span className="w-5 shrink-0 pt-px font-mono text-sm font-semibold tabular-nums text-[var(--accent)]">{i + 1}</span>
-              <div className="min-w-0">
-                <p className="text-stone-900">{a.text}</p>
-                <Src url={a.sourceUrl} t={t} />
-              </div>
+            <li key={i} className="flex flex-col bg-[var(--surface)] px-4 py-4 sm:px-5 md:first:rounded-bl-xl md:last:rounded-br-xl">
+              <span className="font-mono text-xs tabular-nums text-[var(--accent)]">0{i + 1}</span>
+              <p className="mt-1.5 flex-1 text-[var(--text)]">{a.text}</p>
+              <Src url={a.sourceUrl} t={t} />
             </li>
           ))}
         </ol>
-      </Section>
+      </Panel>
 
-      <Section title={t.neighbors} count={brief.newNeighbors.length}>
-        {brief.newNeighbors.length === 0 ? (
-          <Empty t={t} />
-        ) : (
-          <ul className="divide-y divide-stone-100">
-            {brief.newNeighbors.map((n, i) => (
-              <li key={i} className={`${row} ${n.isCompetitor ? "border-l-2 border-l-red-600" : "border-l-2 border-l-transparent"}`}>
-                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <span className="font-medium text-stone-900">{n.name}</span>
-                  {n.isCompetitor && <span className="text-xs font-semibold uppercase tracking-wide text-red-700">{t.competitor}</span>}
-                  {newSince.has(n.name) && <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">{t.newSince}</span>}
-                </div>
-                <p className="mt-0.5 text-sm text-stone-500">
-                  {n.category} · {n.address} · {n.opened}
-                </p>
-                <p className="mt-1 text-sm text-stone-700">{n.why}</p>
-                <Src url={n.sourceUrl} t={t} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Panel title={t.neighbors} count={brief.newNeighbors.length}>
+          {brief.newNeighbors.length === 0 ? (
+            <Empty t={t} />
+          ) : (
+            <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
+              {brief.newNeighbors.map((n, i) => (
+                <li key={i} className={`${row} border-l-2 ${n.isCompetitor ? "border-l-red-400" : "border-l-transparent"}`}>
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span className="font-medium text-[var(--text)]">{n.name}</span>
+                    {n.isCompetitor && <span className="text-xs font-medium uppercase tracking-wide text-red-400">{t.competitor}</span>}
+                    {newSince.has(n.name) && <span className="text-xs font-medium uppercase tracking-wide text-[var(--accent)]">{t.newSince}</span>}
+                  </div>
+                  <p className="mt-0.5 text-sm text-[var(--muted)]">
+                    {n.category} · {n.address} · {n.opened}
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--text-2)]">{n.why}</p>
+                  <Src url={n.sourceUrl} t={t} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
 
-      <Section title={t.week} count={brief.thisWeek.length}>
-        {brief.thisWeek.length === 0 ? (
-          <Empty t={t} />
-        ) : (
-          <ul className="divide-y divide-stone-100">
-            {brief.thisWeek.map((w, i) => (
-              <li key={i} className={row}>
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="font-medium text-stone-900">
-                    {w.kind === "closure" && <span className="mr-1.5 text-xs font-semibold uppercase tracking-wide text-amber-700">{t.road}</span>}
-                    {w.title}
-                  </span>
-                  {w.when && <span className="text-sm tabular-nums text-stone-500">{w.when}</span>}
-                </div>
-                <p className="mt-1 text-sm text-stone-700">{w.detail}</p>
-                <Src url={w.sourceUrl} t={t} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
+        <Panel title={t.week} count={brief.thisWeek.length}>
+          {brief.thisWeek.length === 0 ? (
+            <Empty t={t} />
+          ) : (
+            <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
+              {brief.thisWeek.map((w, i) => (
+                <li key={i} className={row}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="font-medium text-[var(--text)]">
+                      {w.kind === "closure" && <span className="mr-1.5 text-xs font-medium uppercase tracking-wide text-amber-400">{t.road}</span>}
+                      {w.title}
+                    </span>
+                    {w.when && <span className="text-sm tabular-nums text-[var(--muted)]">{w.when}</span>}
+                  </div>
+                  <p className="mt-1 text-sm text-[var(--text-2)]">{w.detail}</p>
+                  <Src url={w.sourceUrl} t={t} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
 
-      <Section title={t.money} count={brief.moneyAndRules.length}>
+      <Panel title={t.money} count={brief.moneyAndRules.length}>
         {brief.moneyAndRules.length === 0 ? (
           <Empty t={t} />
         ) : (
-          <ul className="divide-y divide-stone-100">
+          <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
             {brief.moneyAndRules.map((m, i) => (
-              <li key={i} className={row}>
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="font-medium text-stone-900">{m.title}</span>
-                  {m.deadline && (
-                    <span className="text-sm font-medium tabular-nums text-red-700">
-                      {t.deadline}: {m.deadline}
-                    </span>
-                  )}
+              <li key={i} className={`${row} sm:grid sm:grid-cols-[1fr_auto] sm:gap-x-6`}>
+                <div>
+                  <span className="font-medium text-[var(--text)]">{m.title}</span>
+                  <p className="mt-1 text-sm text-[var(--text-2)]">{m.detail}</p>
+                  <Src url={m.sourceUrl} t={t} />
                 </div>
-                <p className="mt-1 text-sm text-stone-700">{m.detail}</p>
-                <Src url={m.sourceUrl} t={t} />
+                {m.deadline && (
+                  <p className="mt-2 text-sm sm:mt-0 sm:text-right">
+                    <span className="block text-xs text-[var(--muted)]">{t.deadline}</span>
+                    <span className="font-medium tabular-nums text-[var(--accent)]">{m.deadline}</span>
+                  </p>
+                )}
               </li>
             ))}
           </ul>
         )}
-      </Section>
+      </Panel>
     </div>
   );
 }
