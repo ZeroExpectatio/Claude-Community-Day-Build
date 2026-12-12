@@ -1,0 +1,17 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# dependencies and builds
+node_modules/
+.next/
+dist/
+
+# OS and editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
