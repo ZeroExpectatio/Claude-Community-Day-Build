@@ -403,7 +403,7 @@ function BriefView({ brief, meta, t, newSince, address }: { brief: Brief; meta: 
         </ol>
       </Panel>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <Panel title={t.neighbors} count={brief.newNeighbors.length}>
           {brief.newNeighbors.length === 0 ? (
             <Empty t={t} />
@@ -427,52 +427,53 @@ function BriefView({ brief, meta, t, newSince, address }: { brief: Brief; meta: 
           )}
         </Panel>
 
-        <Panel title={t.week} count={brief.thisWeek.length}>
-          {brief.thisWeek.length === 0 ? (
-            <Empty t={t} />
-          ) : (
-            <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
-              {brief.thisWeek.map((w, i) => (
-                <li key={i} className={row}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <span className="font-medium text-[var(--text)]">
-                      {w.kind === "closure" && <span className="mr-1.5 text-xs font-medium uppercase tracking-wide text-[var(--warn)]">{t.road}</span>}
-                      {w.title}
-                    </span>
-                    {w.when && <span className="text-sm tabular-nums text-[var(--muted)]">{w.when}</span>}
-                  </div>
-                  <p className="mt-1 text-sm text-[var(--text-2)]">{w.detail}</p>
-                  <Src url={w.sourceUrl} t={t} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
+        <div className="flex flex-col gap-4">
+          <Panel title={t.week} count={brief.thisWeek.length}>
+            {brief.thisWeek.length === 0 ? (
+              <Empty t={t} />
+            ) : (
+              <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
+                {brief.thisWeek.map((w, i) => (
+                  <li key={i} className={row}>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                      <span className="font-medium text-[var(--text)]">
+                        {w.kind === "closure" && <span className="mr-1.5 text-xs font-medium uppercase tracking-wide text-[var(--warn)]">{t.road}</span>}
+                        {w.title}
+                      </span>
+                      {w.when && <span className="text-sm tabular-nums text-[var(--muted)]">{w.when}</span>}
+                    </div>
+                    <p className="mt-1 text-sm text-[var(--text-2)]">{w.detail}</p>
+                    <Src url={w.sourceUrl} t={t} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+          <Panel title={t.money} count={brief.moneyAndRules.length}>
+            {brief.moneyAndRules.length === 0 ? (
+              <Empty t={t} />
+            ) : (
+              <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
+                {brief.moneyAndRules.map((m, i) => (
+                  <li key={i} className={`${row} sm:grid sm:grid-cols-[1fr_auto] sm:gap-x-6`}>
+                    <div>
+                      <span className="font-medium text-[var(--text)]">{m.title}</span>
+                      <p className="mt-1 text-sm text-[var(--text-2)]">{m.detail}</p>
+                      <Src url={m.sourceUrl} t={t} />
+                    </div>
+                    {m.deadline && (
+                      <p className="mt-2 text-sm sm:mt-0 sm:text-right">
+                        <span className="block text-xs text-[var(--muted)]">{t.deadline}</span>
+                        <span className="font-medium tabular-nums text-[var(--accent)]">{m.deadline}</span>
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        </div>
       </div>
-
-      <Panel title={t.money} count={brief.moneyAndRules.length}>
-        {brief.moneyAndRules.length === 0 ? (
-          <Empty t={t} />
-        ) : (
-          <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
-            {brief.moneyAndRules.map((m, i) => (
-              <li key={i} className={`${row} sm:grid sm:grid-cols-[1fr_auto] sm:gap-x-6`}>
-                <div>
-                  <span className="font-medium text-[var(--text)]">{m.title}</span>
-                  <p className="mt-1 text-sm text-[var(--text-2)]">{m.detail}</p>
-                  <Src url={m.sourceUrl} t={t} />
-                </div>
-                {m.deadline && (
-                  <p className="mt-2 text-sm sm:mt-0 sm:text-right">
-                    <span className="block text-xs text-[var(--muted)]">{t.deadline}</span>
-                    <span className="font-medium tabular-nums text-[var(--accent)]">{m.deadline}</span>
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
     </div>
   );
 }
