@@ -30,10 +30,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${serif.variable} h-full antialiased`}
     >
-      <head>
-        {/* Apply the saved theme before first paint so there is no flash. Dark is the default. */}
-        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("radar:theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}` }} />
-      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
