@@ -1,0 +1,47 @@
+{
+  "skills": {
+    "tavily-entity": {
+      "commit": "7805c202e844e1542d54a2458dbcec8e08245eef",
+      "computedHash": "592f6bbb577b2c3bc27a9fd624450cd94df2abe2d8487aabce3aa4b8bc3abc76",
+      "skillPath": "skills/tasks/tavily-entity/SKILL.md",
+      "source": "tavily-ai/skills",
+      "sourceType": "github"
+    },
+    "tavily-list": {
+      "commit": "7805c202e844e1542d54a2458dbcec8e08245eef",
+      "computedHash": "295b833c822db021a74c79cf1117f1d276983a76de8efecbab52bce9c8d9c126",
+      "skillPath": "skills/tasks/tavily-list/SKILL.md",
+      "source": "tavily-ai/skills",
+      "sourceType": "github"
+    },
+    "tavily-monitor": {
+      "commit": "7805c202e844e1542d54a2458dbcec8e08245eef",
+      "computedHash": "cbfe58db9e7c741e739f17d4d02e4f9b38e699db77418b2fa6111faa86a58cf0",
+      "skillPath": "skills/tasks/tavily-monitor/SKILL.md",
+      "source": "tavily-ai/skills",
+      "sourceType": "github"
+    },
+    "tavily-research": {
+      "commit": "7805c202e844e1542d54a2458dbcec8e08245eef",
+      "computedHash": "7d9e8dfbd8e2461486fe46ae0784bc27e3421b5bee72b1cb83c89cc0b55676ff",
+      "skillPath": "skills/tasks/tavily-research/SKILL.md",
+      "source": "tavily-ai/skills",
+      "sourceType": "github"
+    },
+    "tavily-sdk": {
+      "commit": "7805c202e844e1542d54a2458dbcec8e08245eef",
+      "computedHash": "acfac8096f9d944511fe66c40c4f3fdeb446a43abc2c4cfb15aa25180e6c2b70",
+      "skillPath": "skills/developers/tavily-sdk/SKILL.md",
+      "source": "tavily-ai/skills",
+      "sourceType": "github"
+    },
+    "tavily-search": {
+      "commit": "7805c202e844e1542d54a2458dbcec8e08245eef",
+      "computedHash": "d34d82a52a782406d759124a5ca822f0b27dc725fe0fad4b9ac47cd7f4d08a06",
+      "skillPath": "skills/core/tavily-search/SKILL.md",
+      "source": "tavily-ai/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
