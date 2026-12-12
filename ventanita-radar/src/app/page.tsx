@@ -37,6 +37,9 @@ const UI = {
     road: "Road work",
     showAll: (n: number) => `Show all ${n}`,
     showFewer: "Show fewer",
+    copyWa: "Copy for WhatsApp",
+    copied: "Copied. Paste it in WhatsApp.",
+    copyManual: "Your browser blocked copying. Select the text below and copy it.",
     retry: "Scan again",
     errorLead: "The scan didn't finish.",
     meta: (c: number, w: number, s: number) => `${c} county records · ${w} web sources · ${s}s`,
@@ -65,6 +68,9 @@ const UI = {
     road: "Obras",
     showAll: (n: number) => `Ver los ${n}`,
     showFewer: "Ver menos",
+    copyWa: "Copiar para WhatsApp",
+    copied: "Copiado. Pégalo en WhatsApp.",
+    copyManual: "Tu navegador bloqueó la copia. Selecciona el texto de abajo y cópialo.",
     retry: "Escanear de nuevo",
     errorLead: "El escaneo no terminó.",
     meta: (c: number, w: number, s: number) => `${c} registros del condado · ${w} fuentes web · ${s}s`,
@@ -93,6 +99,9 @@ const UI = {
     road: "Travay nan lari",
     showAll: (n: number) => `Wè tout ${n} yo`,
     showFewer: "Wè mwens",
+    copyWa: "Kopye pou WhatsApp",
+    copied: "Kopye. Kole l nan WhatsApp.",
+    copyManual: "Navigatè w la bloke kopi a. Chwazi tèks ki anba a epi kopye l.",
     retry: "Eskane ankò",
     errorLead: "Eskan an pa fini.",
     meta: (c: number, w: number, s: number) => `${c} dosye konte · ${w} sous sou entènèt · ${s}s`,
@@ -397,6 +406,7 @@ function BriefView({ brief, meta, t, newSince, address }: { brief: Brief; meta: 
           {address} · <span className="tabular-nums">{t.meta(meta.countyRecords, meta.webSources, meta.seconds)}</span>
         </p>
         <p className="max-w-3xl font-serif text-2xl leading-snug text-[var(--text)] sm:text-3xl">{brief.headline}</p>
+        <CopyWhatsApp brief={brief} t={t} />
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -499,6 +509,76 @@ function BriefView({ brief, meta, t, newSince, address }: { brief: Brief; meta: 
           </Panel>
         </div>
       </div>
+    </div>
+  );
+}
+
+// Copies the brief as short WhatsApp-ready text (WhatsApp bold = *text*).
+function briefToWhatsApp(brief: Brief, t: T) {
+  const lines = ["*Ventanita Radar*", brief.headline, "", `*${t.actions}*`];
+  brief.actions.forEach((a, i) => lines.push(`${i + 1}. ${a.text}`));
+  const rivals = brief.newNeighbors.filter((n) => n.isCompetitor);
+  if (rivals.length) {
+    lines.push("", `*${t.competitor}*`);
+    rivals.forEach((n) => lines.push(`- ${n.name} (${n.address}, ${n.opened})`));
+  }
+  const links = [...new Set(brief.actions.map((a) => a.sourceUrl))];
+  lines.push("", `${t.source}:`, ...links);
+  return lines.join("\n");
+}
+
+function CopyWhatsApp({ brief, t }: { brief: Brief; t: T }) {
+  const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
+  const text = briefToWhatsApp(brief, t);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setState("copied");
+      setTimeout(() => setState("idle"), 2500);
+    } catch {
+      // Clipboard blocked: show the text inline so it can be copied by hand (no browser dialog).
+      setState("manual");
+    }
+  }
+  return (
+    <div className="mt-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={copy}
+          className="inline-flex min-h-10 items-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 text-sm font-medium text-[var(--text)] transition-colors duration-150 hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+        >
+          {state === "copied" ? (
+            <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          ) : (
+            <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="9" y="9" width="12" height="12" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+          )}
+          {t.copyWa}
+        </button>
+        <span role="status" aria-live="polite" className="text-sm text-[var(--muted)]">
+          {state === "copied" ? t.copied : ""}
+        </span>
+      </div>
+      {state === "manual" && (
+        <div className="mt-3">
+          <label htmlFor="wa-text" className="mb-1.5 block text-sm text-[var(--muted)]">
+            {t.copyManual}
+          </label>
+          <textarea
+            id="wa-text"
+            readOnly
+            rows={8}
+            value={text}
+            onFocus={(e) => e.currentTarget.select()}
+            className="w-full max-w-3xl rounded-md border border-[var(--border-strong)] bg-[var(--surface)] p-3 font-mono text-sm text-[var(--text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30"
+          />
+        </div>
+      )}
     </div>
   );
 }
