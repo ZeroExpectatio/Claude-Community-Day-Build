@@ -143,7 +143,8 @@ export default function Home() {
   return (
     <div className="min-h-full">
       <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-8 sm:px-6 sm:pt-14">
-        <header className="mb-8">
+        <header className="relative mb-8">
+          <ThemeToggle />
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">Miami · Main Street</p>
           <h1 className="mt-2 font-serif text-3xl font-normal tracking-tight text-[var(--text)] sm:text-4xl">Ventanita Radar</h1>
           <p className="mt-2 max-w-prose text-base leading-relaxed text-[var(--text-2)]">{t.tagline}</p>
@@ -218,7 +219,7 @@ export default function Home() {
               <button
                 type="submit"
                 disabled={loading}
-                className="min-h-11 rounded-md bg-[var(--text)] px-6 text-base font-medium text-[var(--bg)] transition-colors duration-150 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="min-h-11 rounded-md bg-[var(--text)] px-6 text-base font-medium text-[var(--bg)] transition-colors duration-150 hover:bg-[var(--btn-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? `${t.scanning}…` : t.scan}
               </button>
@@ -229,13 +230,13 @@ export default function Home() {
         {loading && <Progress t={t} step={step} elapsed={elapsed} />}
 
         {result && !result.res.ok && (
-          <div role="alert" className="mt-6 rounded-xl border border-red-900/60 bg-red-950/40 p-4">
-            <p className="font-medium text-red-300">{UI[result.lang].errorLead}</p>
-            <p className="mt-1 text-sm text-red-400">{result.res.error}</p>
+          <div role="alert" className="mt-6 rounded-xl border border-[var(--danger-border)] bg-[var(--danger-wash)] p-4">
+            <p className="font-medium text-[var(--danger)]">{UI[result.lang].errorLead}</p>
+            <p className="mt-1 text-sm text-[var(--danger)]">{result.res.error}</p>
             <button
               type="button"
               onClick={() => scan(result.req)}
-              className="mt-3 min-h-10 rounded-md border border-red-800 bg-transparent px-4 text-sm font-medium text-red-300 hover:bg-red-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+              className="mt-3 min-h-10 rounded-md border border-[var(--danger-border)] bg-transparent px-4 text-sm font-medium text-[var(--danger)] hover:bg-[var(--danger-wash)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
             >
               {UI[result.lang].retry}
             </button>
@@ -247,6 +248,41 @@ export default function Home() {
         <footer className="mt-12 border-t border-[var(--border)] pt-4 text-xs text-[var(--muted)]">{t.footer}</footer>
       </main>
     </div>
+  );
+}
+
+function ThemeToggle() {
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  useEffect(() => {
+    // Read what the inline script in layout.tsx already applied.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+  }, []);
+  const next = theme === "dark" ? "light" : "dark";
+  const label = next === "light" ? "Switch to light theme" : "Switch to dark theme";
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem("radar:theme", next);
+        setTheme(next);
+      }}
+      aria-label={label}
+      title={label}
+      className="absolute right-0 top-0 flex h-10 w-10 items-center justify-center rounded-md border border-[var(--border)] text-[var(--muted)] transition-colors duration-150 hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+    >
+      {next === "light" ? (
+        <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </svg>
+      ) : (
+        <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+        </svg>
+      )}
+    </button>
   );
 }
 
@@ -310,7 +346,7 @@ function Src({ url, t }: { url: string; t: T }) {
 
 function Panel({ title, count, className = "", children }: { title: string; count: number; className?: string; children: React.ReactNode }) {
   return (
-    <section className={`flex flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] ${className}`}>
+    <section className={`flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] ${className}`}>
       <header className="flex items-baseline justify-between px-4 pb-2 pt-4 sm:px-5">
         <h2 className="text-sm font-medium text-[var(--text)]">{title}</h2>
         <span className="text-xs tabular-nums text-[var(--muted)]">{count}</span>
@@ -321,7 +357,7 @@ function Panel({ title, count, className = "", children }: { title: string; coun
 }
 
 function Stat({ label, value, tone }: { label: string; value: number | string; tone?: "accent" | "red" }) {
-  const color = tone === "red" ? "text-red-400" : tone === "accent" ? "text-[var(--accent)]" : "text-[var(--text)]";
+  const color = tone === "red" ? "text-[var(--danger)]" : tone === "accent" ? "text-[var(--accent)]" : "text-[var(--text)]";
   return (
     <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5">
       <p className="text-xs text-[var(--muted)]">{label}</p>
@@ -358,7 +394,7 @@ function BriefView({ brief, meta, t, newSince, address }: { brief: Brief; meta: 
       <Panel title={t.actions} count={brief.actions.length}>
         <ol className="grid gap-px border-t border-[var(--border)] bg-[var(--border)] md:grid-cols-3">
           {brief.actions.map((a, i) => (
-            <li key={i} className="flex flex-col bg-[var(--surface)] px-4 py-4 sm:px-5 md:first:rounded-bl-xl md:last:rounded-br-xl">
+            <li key={i} className="flex flex-col bg-[var(--surface)] px-4 py-4 sm:px-5">
               <span className="font-mono text-xs tabular-nums text-[var(--accent)]">0{i + 1}</span>
               <p className="mt-1.5 flex-1 text-[var(--text)]">{a.text}</p>
               <Src url={a.sourceUrl} t={t} />
@@ -374,10 +410,10 @@ function BriefView({ brief, meta, t, newSince, address }: { brief: Brief; meta: 
           ) : (
             <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
               {brief.newNeighbors.map((n, i) => (
-                <li key={i} className={`${row} border-l-2 ${n.isCompetitor ? "border-l-red-400" : "border-l-transparent"}`}>
+                <li key={i} className={`${row} border-l-2 ${n.isCompetitor ? "border-l-[var(--danger)]" : "border-l-transparent"}`}>
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <span className="font-medium text-[var(--text)]">{n.name}</span>
-                    {n.isCompetitor && <span className="text-xs font-medium uppercase tracking-wide text-red-400">{t.competitor}</span>}
+                    {n.isCompetitor && <span className="text-xs font-medium uppercase tracking-wide text-[var(--danger)]">{t.competitor}</span>}
                     {newSince.has(n.name) && <span className="text-xs font-medium uppercase tracking-wide text-[var(--accent)]">{t.newSince}</span>}
                   </div>
                   <p className="mt-0.5 text-sm text-[var(--muted)]">
@@ -400,7 +436,7 @@ function BriefView({ brief, meta, t, newSince, address }: { brief: Brief; meta: 
                 <li key={i} className={row}>
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <span className="font-medium text-[var(--text)]">
-                      {w.kind === "closure" && <span className="mr-1.5 text-xs font-medium uppercase tracking-wide text-amber-400">{t.road}</span>}
+                      {w.kind === "closure" && <span className="mr-1.5 text-xs font-medium uppercase tracking-wide text-[var(--warn)]">{t.road}</span>}
                       {w.title}
                     </span>
                     {w.when && <span className="text-sm tabular-nums text-[var(--muted)]">{w.when}</span>}
