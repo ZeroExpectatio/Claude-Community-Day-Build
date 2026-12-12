@@ -7,15 +7,28 @@ import type { RadarRequest, RadarResponse } from "@/lib/types";
 
 export const maxDuration = 120;
 
+// Instant re-scans: remember each successful result for 15 minutes (in memory, per server).
+const CACHE_MS = 15 * 60 * 1000;
+const cache = new Map<string, { at: number; data: Extract<RadarResponse, { ok: true }> }>();
+const cacheKey = (b: RadarRequest) =>
+  [b.address, b.businessType, b.lang ?? "en"].map((s) => s.trim().toLowerCase()).join("|");
+
 export async function POST(req: Request) {
   const t0 = Date.now();
   try {
-    const body = (await req.json()) as RadarRequest;
+    const body = (await req.json().catch(() => ({}))) as RadarRequest;
     if (!body.address || !body.businessType) {
       return Response.json({ ok: false, error: "Address and business type are required." } satisfies RadarResponse, { status: 400 });
     }
     if (!process.env.ANTHROPIC_API_KEY || !process.env.TAVILY_API_KEY) {
       return Response.json({ ok: false, error: "Missing API keys. Add them to .env.local and restart." } satisfies RadarResponse, { status: 500 });
+    }
+
+    const key = cacheKey(body);
+    const hit = cache.get(key);
+    if (hit && Date.now() - hit.at < CACHE_MS) {
+      console.log(`[cache] hit for ${key}`);
+      return Response.json({ ...hit.data, meta: { ...hit.data.meta, seconds: 0 } } satisfies RadarResponse);
     }
 
     const point = (await geocode(body.address)) ??
@@ -40,8 +53,8 @@ export async function POST(req: Request) {
       web,
     });
 
-    return Response.json({
-      ok: true,
+    const data = {
+      ok: true as const,
       brief,
       meta: {
         ...point,
@@ -49,7 +62,9 @@ export async function POST(req: Request) {
         webSources: web.length,
         seconds: Math.round((Date.now() - t0) / 1000),
       },
-    } satisfies RadarResponse);
+    };
+    cache.set(key, { at: Date.now(), data });
+    return Response.json(data satisfies RadarResponse);
   } catch (e) {
     console.error(e);
     return Response.json({ ok: false, error: (e as Error).message ?? "Something went wrong." } satisfies RadarResponse, { status: 500 });
